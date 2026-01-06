@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Car Center Franklin</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+ --primary:#020617;
+ --accent:#2563eb;
+ --success:#22c55e;
+ --danger:#ef4444;
+ --bg:#f3f4f6;
+ --card:#ffffff;
+ --text:#0f172a;
+ --muted:#64748b;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial;background:var(--bg);color:var(--text)}
+
+header{
+ position:fixed;top:0;width:100%;
+ background:var(--primary);
+ padding:16px 40px;
+ display:flex;justify-content:space-between;align-items:center;
+ z-index:10;
+}
+.logo{color:white;font-weight:900;font-size:22px}
+nav a{color:white;margin-left:16px;cursor:pointer;text-decoration:none;font-weight:600}
+nav .btn{background:var(--accent);padding:8px 14px;border-radius:10px}
+
+.hero{
+ height:70vh;
+ background:linear-gradient(rgba(2,6,23,.8),rgba(2,6,23,.8)),
+ url("https://images.unsplash.com/photo-1503376780353-7e6692767b70") center/cover;
+ display:flex;align-items:center;padding-top:80px;
+}
+.hero-content{color:white;margin-left:60px;max-width:700px}
+.hero h1{font-size:46px}
+.hero p{font-size:20px;color:#e5e7eb}
+
+.container{max-width:1300px;margin:auto;padding:60px 20px}
+.catalogo{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:26px}
+
+.auto{
+ background:white;border-radius:18px;overflow:hidden;
+ box-shadow:0 20px 40px rgba(0,0,0,.12);
+ cursor:pointer;transition:.3s;
+}
+.auto:hover{transform:translateY(-8px)}
+.auto img{width:100%;height:200px;object-fit:cover}
+.auto-info{padding:18px}
+.precio{font-size:22px;font-weight:900;color:var(--accent)}
+.detalle{font-size:14px;color:var(--muted)}
+
+.filters{
+ display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px
+}
+.filters input,.filters select{
+ padding:10px;border-radius:8px;border:1px solid #ccc
+}
+
+.modal{
+ position:fixed;inset:0;background:rgba(0,0,0,.6);
+ display:none;justify-content:center;align-items:center;z-index:20
+}
+.modal-content{
+ background:white;padding:30px;border-radius:18px;
+ width:100%;max-width:500px
+}
+
+.btn{background:var(--accent);color:white;border:none;padding:12px;border-radius:10px;cursor:pointer;width:100%}
+.btn.success{background:var(--success)}
+.btn.danger{background:var(--danger)}
+
+.hidden{display:none}
+
+.detalle-auto{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.detalle-auto img{width:100%;border-radius:14px}
+
+footer{background:var(--primary);color:#94a3b8;text-align:center;padding:30px}
+@media(max-width:800px){
+ .hero{padding:120px 20px}
+ .hero-content{margin-left:0}
+ .detalle-auto{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">CAR CENTER FRANKLIN</div>
+ <nav>
+  <span id="userInfo"></span>
+  <a id="btnLogin" onclick="abrirAuth()">Ingresar</a>
+  <a id="btnPublicar" class="btn hidden" onclick="abrirPanel()">Publicar</a>
+  <a id="btnAdmin" class="btn hidden" onclick="abrirAdmin()">Admin</a>
+  <a id="btnLogout" class="hidden" onclick="logout()">Salir</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <div class="hero-content">
+  <h1>Portal profesional de venta de autos</h1>
+  <p>Gran Avenida 2498 · Santiago de Chile</p>
+ </div>
+</section>
+
+<section class="container">
+ <h2>Buscar autos</h2>
+ <div class="filters">
+  <input id="fModelo" placeholder="Buscar modelo">
+  <input id="fPrecio" placeholder="Precio máximo">
+  <select id="fTrans">
+   <option value="">Transmisión</option>
+   <option>Manual</option>
+   <option>Automático</option>
+  </select>
+  <button class="btn" onclick="render()">Buscar</button>
+ </div>
+
+ <p id="mensajeVacio">No hay autos publicados</p>
+ <div class="catalogo" id="listaAutos"></div>
+</section>
+
+<!-- AUTH -->
+<div class="modal" id="modalAuth">
+ <div class="modal-content">
+  <h3>Ingresar / Registrarse</h3>
+  <input id="nombre" placeholder="Nombre">
+  <input id="correo" placeholder="Correo">
+  <select id="rol">
+   <option value="comprador">Comprador</option>
+   <option value="vendedor">Vendedor</option>
+   <option value="admin">Admin (parque)</option>
+  </select>
+  <button class="btn" onclick="login()">Entrar</button>
+ </div>
+</div>
+
+<!-- PUBLICAR -->
+<div class="modal" id="modalPanel">
+ <div class="modal-content">
+  <h3>Publicar auto</h3>
+  <input id="modelo" placeholder="Modelo">
+  <input id="precio" placeholder="Precio">
+  <input id="km" placeholder="Kilometraje">
+  <input id="transmision" placeholder="Transmisión">
+  <input type="file" id="imagen">
+  <textarea id="descripcion" placeholder="Descripción"></textarea>
+  <button class="btn success" onclick="publicar()">Publicar</button>
+ </div>
+</div>
+
+<!-- ADMIN -->
+<div class="modal" id="modalAdmin">
+ <div class="modal-content">
+  <h3>Panel del parque</h3>
+  <div id="adminAutos"></div>
+ </div>
+</div>
+
+<!-- DETALLE -->
+<div class="modal" id="modalDetalle">
+ <div class="modal-content" id="contenidoDetalle"></div>
+</div>
+
+<footer>© 2026 Car Center Franklin</footer>
+
+<script>
+let usuario=JSON.parse(localStorage.getItem("usuario"));
+let autos=JSON.parse(localStorage.getItem("autos"))||[];
+
+function guardar(){localStorage.setItem("autos",JSON.stringify(autos))}
+
+function abrirAuth(){modalAuth.style.display="flex"}
+function abrirPanel(){modalPanel.style.display="flex"}
+function abrirAdmin(){
+ if(usuario?.rol!=="admin")return alert("Solo admin");
+ modalAdmin.style.display="flex";renderAdmin();
+}
+
+window.onclick=e=>{if(e.target.classList.contains("modal"))e.target.style.display="none"}
+
+function login(){
+ usuario={nombre:nombre.value,correo:correo.value,rol:rol.value}
+ localStorage.setItem("usuario",JSON.stringify(usuario))
+ modalAuth.style.display="none"
+ actualizarUI()
+}
+
+function logout(){
+ localStorage.removeItem("usuario")
+ usuario=null
+ actualizarUI()
+}
+
+function actualizarUI(){
+ btnLogin.classList.toggle("hidden",!!usuario)
+ btnLogout.classList.toggle("hidden",!usuario)
+ btnPublicar.classList.toggle("hidden",usuario?.rol!=="vendedor")
+ btnAdmin.classList.toggle("hidden",usuario?.rol!=="admin")
+ userInfo.textContent=usuario?usuario.nombre+" ("+usuario.rol+")":""
+}
+
+function publicar(){
+ const r=new FileReader()
+ r.onload=()=>{
+  autos.push({...usuario,modelo:modelo.value,precio:precio.value,km:km.value,
+  transmision:transmision.value,descripcion:descripcion.value,imagen:r.result})
+  guardar();render();modalPanel.style.display="none";mensajeVacio.style.display="none"
+ }
+ r.readAsDataURL(imagen.files[0])
+}
+
+function render(){
+ listaAutos.innerHTML=""
+ autos.filter(a=>{
+  if(fModelo.value && !a.modelo.toLowerCase().includes(fModelo.value.toLowerCase()))return false
+  if(fPrecio.value && Number(a.precio.replace(/\D/g,''))>Number(fPrecio.value))return false
+  if(fTrans.value && a.transmision!==fTrans.value)return false
+  return true
+ }).forEach((a,i)=>{
+  listaAutos.innerHTML+=`
+  <div class="auto" onclick="detalle(${i})">
+   <img src="${a.imagen}">
+   <div class="auto-info">
+    <h3>${a.modelo}</h3>
+    <div class="precio">${a.precio}</div>
+    <div class="detalle">${a.km} km • ${a.transmision}</div>
+   </div>
+  </div>`
+ })
+}
+
+function detalle(i){
+ const a=autos[i]
+ contenidoDetalle.innerHTML=`
+ <div class="detalle-auto">
+  <img src="${a.imagen}">
+  <div>
+   <h2>${a.modelo}</h2>
+   <div class="precio">${a.precio}</div>
+   <p>${a.descripcion}</p>
+   <a class="btn success" target="_blank"
+   href="https://wa.me/56900000000?text=Hola,%20me%20interesa%20el%20${a.modelo}%20${a.precio}">
+   WhatsApp
+   </a>
+  </div>
+ </div>`
+ modalDetalle.style.display="flex"
+}
+
+function renderAdmin(){
+ adminAutos.innerHTML=""
+ autos.forEach((a,i)=>{
+  adminAutos.innerHTML+=`
+  <p>${a.modelo} - ${a.nombre}
+  <button class="btn danger" onclick="autos.splice(${i},1);guardar();render();renderAdmin()">Eliminar</button></p>`
+ })
+}
+
+actualizarUI();render()
+</script>
+
+</body>
+</html>
